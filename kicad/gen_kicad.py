@@ -145,6 +145,42 @@ footprint("RaspberryPi_Pico2_THT",
           ref_xy=po(10.5, 52.5), val_xy=po(10.5, 25.5),
           pin1_mark=[((p1[0] - 1.3, b0[1] - 0.6), (p1[0] + 1.3, b0[1] - 0.6))])
 
+# ------------------------------------------------- Mini USB RP2350 (Nologo)
+# "Mini USB RP2350" / "RP2350-USB": RP2350A board with a PCB USB-A plug, designed by
+# Nologo (nologo.tech) and also sold by Tenstar Robot and others.
+# Geometry from Nologo's dimension drawing (product page, image USBRP2350/1.png):
+# body 25.40 x 17.78, rows 15.24 apart (1.27 in from the long edges), end pins 20.32
+# apart (2.54 in from the short edges), USB-A tongue 12.70 long x 12.19 wide, centred.
+# Pins from Nologo's schematic (product page, image USBRP2350/3.png): two 1x9 headers,
+# both numbered from the USB end. J4 = GPIO0..GPIO8; J3 = 5V, GND, 3V3, GPIO29, GPIO28,
+# GPIO27, GPIO26, GPIO15, GPIO14. Cross-checked against Tenstar's pinout chart and
+# Bridle's board documentation (which numbers the pins 1-18 counterclockwise instead).
+# Footprint drawn with the USB plug to the left, component side up: J3 is the upper
+# row, J4 the lower. Pads 1-9 = J4 pins 1-9; pads 10-18 = J3 pins 1-9.
+M_J4 = [f"GP{n}" for n in range(9)]
+M_J3 = ["5V", "GND", "3V3", "GP29_ADC3", "GP28_ADC2", "GP27_ADC1", "GP26_ADC0", "GP15", "GP14"]
+MBL, MBW = 25.40, 17.78
+mini = []
+for i in range(9): mini.append((1 + i,  M_J4[i], 2.54 + i * P, MBW - 1.27))
+for i in range(9): mini.append((10 + i, M_J3[i], 2.54 + i * P, 1.27))
+ox, oy = 2.54, MBW - 1.27
+def mo(x, y): return (x - ox, y - oy)
+pads = [(str(n), *mo(x, y)) for n, _, x, y in mini]
+b0, b1 = mo(0, 0), mo(MBL, MBW)
+t0, t1 = mo(-12.70, MBW/2 - 12.19/2), mo(0, MBW/2 + 12.19/2)
+fab = [("rect", *t0, *t1), ("text", "USB-A plug", *mo(-6.35, MBW/2)),
+       ("rect", *mo(20.2, 5.3), *mo(25.85, 13.0))]        # Maker Port (JST SH 4-pin)
+p1 = mo(2.54, MBW - 1.27)
+footprint("Nologo_Mini_USB_RP2350_THT",
+          "Mini USB RP2350 (Nologo; also sold as RP2350-USB), RP2350A board with PCB USB-A plug, "
+          "2x 1x9 THT headers (pads 1-9 = J4, 10-18 = J3), carrier-board footprint, module component side up. "
+          "Geometry from Nologo's dimension drawing and schematic, "
+          "https://www.nologo.tech/product/raspberrypie/RP2350/rp2350usb/rp2350_usb1.html",
+          "RP2350 RP2350A Nologo Mini USB RP2350-USB module",
+          pads, (*b0, *b1), (t0[0] - 0.25, b0[1] - 0.25, b1[0] + 0.45 + 0.25, b1[1] + 0.25), fab,
+          ref_xy=mo(MBL/2, -1.6), val_xy=mo(10.5, MBW/2 + 1.2),
+          pin1_mark=[((p1[0] - 1.3, b1[1] + 0.6), (p1[0] + 1.3, b1[1] + 0.6))])
+
 # ------------------------------------------------------------------- symbols
 def etype(n):
     if n in ("GND", "AGND"): return "power_in"
@@ -210,17 +246,27 @@ sym_weact = symbol("WeAct_RP2350B_CoreBoard", "WeAct_RP2350B_CoreBoard_THT",
                    right=[str(i) for i in range(31, 61)],
                    top=["61", "62", "63", "64"], bottom=[], width=22.86)
 
+mini_pins = [(str(n), nm) for n, nm, _, _ in mini]
+sym_mini = symbol("Nologo_Mini_USB_RP2350", "Nologo_Mini_USB_RP2350_THT",
+                  "Mini USB RP2350 (Nologo; also sold as RP2350-USB), RP2350A with PCB USB-A plug: pins 1-9 = J4, 10-18 = J3 (J3 pin n = 9+n)",
+                  "RP2350 RP2350A Nologo Mini USB RP2350-USB module",
+                  mini_pins,
+                  left=[str(i) for i in range(1, 10)],
+                  right=[str(i) for i in range(10, 19)],
+                  top=[], bottom=[], width=20.32)
+
 with open(os.path.join(OUT, "MCU_Module_Boards.kicad_sym"), "w") as f:
     f.write('(kicad_symbol_lib (version 20220914) (generator kicad_symbol_editor)\n'
-            + sym_weact + "\n" + sym_pico + "\n)\n")
+            + sym_weact + "\n" + sym_pico + "\n" + sym_mini + "\n)\n")
 
 # pin tables for the READMEs
 with open(os.path.join(OUT, "pin_tables.md"), "w") as f:
-    for title, rows in (("WeAct RP2350B Core Board", weact), ("Raspberry Pi Pico 2", pico)):
+    for title, rows in (("WeAct RP2350B Core Board", weact), ("Raspberry Pi Pico 2", pico),
+                        ("Mini USB RP2350", mini)):
         f.write(f"### {title}\n\n| Pad | Signal | Pad | Signal |\n|---|---|---|---|\n")
         half = (len(rows) + 1) // 2
         for i in range(half):
             a = rows[i]; b = rows[i + half] if i + half < len(rows) else None
             f.write(f"| {a[0]} | {a[1]} | " + (f"{b[0]} | {b[1]} |" if b else " | |") + "\n")
         f.write("\n")
-print("ok", len(weact), len(pico))
+print("ok", len(weact), len(pico), len(mini))

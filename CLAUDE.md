@@ -13,7 +13,7 @@ Written by Claude at Bob's direction. Bob asked that every new board get **both*
    - OpenSCAD Customizer: every numeric parameter gets a `// [min:step:max]` range on its own line's trailing comment, with its description on the line above. Without a range, the Customizer drops decimals.
    - a 4 mm margin around the board
    - an engraved board outline, a USB marker, and the variant name on a side face
-   - for the component-side (`"top"`) version, pockets that clear the parts, with at least 0.75 mm of solid surface kept around every header body
+   - for the component-side (`"top"`) version, pockets that clear the parts, with 0.75 mm of solid surface kept around every header body. If parts sit closer to the pins than that allows (as on the Mini USB RP2350, where 0.1 mm was used), reduce the keepout so the pocket still clears them, and say so in the README.
 2. **A KiCad footprint and symbol**, added to the `MCU_Module_Boards` library by extending `kicad/gen_kicad.py`. Regenerate the library and add the pin table to `kicad/README.md`. The defaults:
    - **Footprint:** a carrier-board footprint, module component side up, with pad 1 as the origin. Pads are 1.0 mm drill and 1.7 mm across. The board outline, USB connector and mounting holes go on F.Fab, and the courtyard is the outline plus 0.25 mm, including any USB overhang.
    - **Format:** KiCad 7. Validate with `kicad-cli fp upgrade` / `sym upgrade` (they should report "not updated") and by plotting to SVG.

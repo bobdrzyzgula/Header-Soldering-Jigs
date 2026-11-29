@@ -24,10 +24,11 @@ Each board has two versions:
 |---|---|---|---|
 | [`rp2350b-controller/`](rp2350b-controller/) | WeAct Studio RP2350B Core Board, used in the sewing-machine motor controller | 2×15 + 2×15 + 1×4 | `HDK/3D_RP350B.step` from [WeAct's repository](https://github.com/WeActStudio/WeActStudio.RP2350BCoreBoard) |
 | [`pico2/`](pico2/) | Raspberry Pi Pico 2 (RP2350A) | 2×20 + 3-pin debug | Raspberry Pi Pico 2 datasheet, Figure 3 |
+| [`mini-usb-rp2350/`](mini-usb-rp2350/) | Mini USB RP2350 (RP2350A with PCB USB-A plug; Nologo design, also sold as "RP2350-USB") | 2×9 | Nologo's dimension drawing and schematic ([product page](https://www.nologo.tech/product/raspberrypie/RP2350/rp2350usb/rp2350_usb1.html)) |
 
 ## KiCad library
 
-[`kicad/`](kicad/) contains footprints and schematic symbols for both boards (the `MCU_Module_Boards` library), for designing carrier boards that host them. Its README has the full pin tables.
+[`kicad/`](kicad/) contains footprints and schematic symbols for all the boards (the `MCU_Module_Boards` library), for designing carrier boards that host them. Its README has the full pin tables.
 
 ## Printing
 

@@ -2,12 +2,13 @@
 
 *Written by Claude at Bob's direction.*
 
-This is a small KiCad library, `MCU_Module_Boards`, for designing carrier boards that host the two module boards in this repository:
+This is a small KiCad library, `MCU_Module_Boards`, for designing carrier boards that host the module boards in this repository:
 
 | Symbol | Footprint | Board |
 |---|---|---|
 | `WeAct_RP2350B_CoreBoard` | `WeAct_RP2350B_CoreBoard_THT` | WeAct Studio RP2350B Core Board: 64 pins in headers H1 (2×15), H2 (2×15) and H4 (1×4, SWD) |
 | `RaspberryPi_Pico2` | `RaspberryPi_Pico2_THT` | Raspberry Pi Pico 2 (RP2350A): 40 pins plus the 3-pin SWD debug header |
+| `Nologo_Mini_USB_RP2350` | `Nologo_Mini_USB_RP2350_THT` | Mini USB RP2350 (RP2350A with a PCB USB-A plug; also sold as "RP2350-USB"): 18 pins in headers J4 and J3 (1×9 each) |
 
 Each symbol's Footprint field already points to its footprint.
 
@@ -36,9 +37,9 @@ The files are in KiCad 7 format. They were checked by loading and plotting them 
   - The footprints are a top view of the carrier board. The module sits on top of the carrier, component side up, and its header pins point down into these holes or into sockets soldered into them.
   - This is the usual mounting, the same as the `body_bottom` soldering stand.
   - If you mount a module component side down, you need a mirrored footprint instead.
-- **Pads:** 1.0 mm drill and 1.7 mm pads. These are KiCad's standard sizes for 0.1" header pins and sockets on the carrier. They are not the module's own hole sizes, which are 1.1 mm on the WeAct and 1.0 mm on the Pico 2.
+- **Pads:** 1.0 mm drill and 1.7 mm pads. These are KiCad's standard sizes for 0.1" header pins and sockets on the carrier. They are not the module's own hole sizes, which are 1.1 mm on the WeAct and 1.0 mm on the Pico 2 (the Mini USB RP2350's drawing doesn't give one).
 - **Fabrication layer:** shows the board outline, the USB connector, and the module's mounting holes, as reference only. Nothing on it is drilled.
-- **Courtyard:** follows the board outline plus 0.25 mm. On the Pico 2 it also includes the micro-USB overhang.
+- **Courtyard:** follows the board outline plus 0.25 mm. On the Pico 2 it also includes the micro-USB overhang, and on the Mini USB RP2350 the 12.7 mm USB-A plug tongue and the slight overhang of its Maker Port connector.
 - **Origin:** each footprint's origin is pad 1.
 - **No 3D models are attached.** WeAct's STEP file (`HDK/3D_RP350B.step` in WeAct's repository) and Raspberry Pi's Pico 2 STEP file can be added in the footprint editor if you want 3D views.
 
@@ -142,6 +143,45 @@ The files are in KiCad 7 format. They were checked by loading and plotting them 
 - GPIO24 senses VBUS.
 - GPIO23 controls the power supply's power-save mode.
 - GPIO29/ADC3 measures VSYS/3.
+
+## Mini USB RP2350
+
+**What the board is:** an RP2350A board with a USB-A plug made from the PCB itself. It was designed by Nologo (No Name Technology, [nologo.tech](https://www.nologo.tech/product/raspberrypie/RP2350/rp2350usb/rp2350_usb1.html)) and is sold under several names, including Tenstar Robot's "RP2350-USB".
+
+**Sources:**
+
+- **Hole positions:** Nologo's dimension drawing on the product page (尺寸图). The body is 25.40 × 17.78 mm. The two 9-pin rows are 15.24 mm apart, 1.27 mm in from the long edges, and the end pins are 2.54 mm in from the short edges.
+- **Signals and numbering:** Nologo's schematic on the same page (原理图). It was checked against two other sources: Tenstar's pinout chart, and the board's documentation in [Bridle](https://bridle.tiac-systems.net/doc/4.2.1/bridle/boards/nologo/mini_usb_rp2350/doc/index.html), a Zephyr firmware project.
+
+**Pin numbering follows Nologo's schematic:**
+
+- The schematic has two 1×9 headers, J4 and J3, both numbered from the USB end.
+- **Pads 1–9 are J4**: GP0–GP8.
+- **Pads 10–18 are J3**, numbered pad = 9 + J3 pin: 5V, GND, 3V3, GP29 … GP14.
+- In the footprint, the USB plug is on the left. J4 is the lower row, with pad 1 (GP0) next to the plug.
+- **Bridle numbers the pins differently:** 1–18 counterclockwise, so its pin 10 is GP14 and its pin 18 is the 5V pin, which it calls VSYS. The signals are the same.
+
+| Pad | Signal | Pad | Signal |
+|---|---|---|---|
+| 1 | GP0 | 10 | 5V |
+| 2 | GP1 | 11 | GND |
+| 3 | GP2 | 12 | 3V3 |
+| 4 | GP3 | 13 | GP29_ADC3 |
+| 5 | GP4 | 14 | GP28_ADC2 |
+| 6 | GP5 | 15 | GP27_ADC1 |
+| 7 | GP6 | 16 | GP26_ADC0 |
+| 8 | GP7 | 17 | GP15 |
+| 9 | GP8 | 18 | GP14 |
+
+**Not in the footprint:**
+
+- **Bottom-side castellated pads:** GP9–GP13 and GP18–GP25, on the underside of the board. The vendors' charts and Bridle's table label them differently, and their positions aren't dimensioned, so they're left out.
+- **The Maker Port:** a 4-pin JST SH connector, Qwiic/STEMMA QT style, on GP16 (SDA) and GP17 (SCL). It's on top of the board, so it isn't part of the carrier footprint; its outline is on the fabrication layer.
+
+**On-board functions:**
+
+- The WS2812 RGB LED is on GP22.
+- The board has BOOT and RST buttons.
 
 ## Symbol electrical types
 
