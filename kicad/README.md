@@ -148,10 +148,12 @@ The files are in KiCad 7 format. They were checked by loading and plotting them 
 
 **What the board is:** an RP2350A board with a USB-A plug made from the PCB itself. It was designed by Nologo (No Name Technology, [nologo.tech](https://www.nologo.tech/product/raspberrypie/RP2350/rp2350usb/rp2350_usb1.html)) and is sold under several names, including Tenstar Robot's "RP2350-USB".
 
+Nologo's page for this board is only on their Chinese site; the English version of the site doesn't list it. A browser's built-in translation (Edge's works well) makes it readable.
+
 **Sources:**
 
 - **Hole positions:** Nologo's dimension drawing on the product page (尺寸图). The body is 25.40 × 17.78 mm. The two 9-pin rows are 15.24 mm apart, 1.27 mm in from the long edges, and the end pins are 2.54 mm in from the short edges.
-- **Signals and numbering:** Nologo's schematic on the same page (原理图). It was checked against two other sources: Tenstar's pinout chart, and the board's documentation in [Bridle](https://bridle.tiac-systems.net/doc/4.2.1/bridle/boards/nologo/mini_usb_rp2350/doc/index.html), a Zephyr firmware project.
+- **Signals and numbering:** Nologo's schematic on the same page (原理图). It was checked against two other sources: Tenstar's pinout chart, and the board's documentation in [Bridle](https://bridle.tiac-systems.net/doc/latest/bridle/boards/nologo/mini_usb_rp2350/doc/index.html), a Zephyr firmware project.
 
 **Pin numbering follows Nologo's schematic:**
 

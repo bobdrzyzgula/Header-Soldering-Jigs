@@ -5,7 +5,8 @@
 //
 // Geometry from Nologo's dimension drawing on the product page
 // (https://www.nologo.tech/product/raspberrypie/RP2350/rp2350usb/rp2350_usb1.html,
-// "尺寸图", image assets/img/raspberrypie/USBRP2350/1.png):
+// "尺寸图", image assets/img/raspberrypie/USBRP2350/1.png; the page is only on Nologo's
+// Chinese site, not the English one):
 //   board body 25.40 x 17.78 mm, plus a 12.70 mm long, 12.19 mm wide PCB USB-A
 //   plug tongue centred on the short USB end
 //   2 x 9 pins, 2.54 mm pitch: the rows are 15.24 mm apart (1.27 mm in from the

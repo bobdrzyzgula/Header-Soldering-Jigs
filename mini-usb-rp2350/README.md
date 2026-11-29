@@ -6,6 +6,8 @@ This is a 3D-printed jig that holds generic 0.1" male headers vertical and paral
 
 **Who makes it:** the board was designed by Nologo (No Name Technology, [nologo.tech](https://www.nologo.tech/product/raspberrypie/RP2350/rp2350usb/rp2350_usb1.html)). It's widely resold under other names, such as Tenstar Robot's "RP2350-USB".
 
+Nologo's page for this board is only on their Chinese site; the English version of the site doesn't list it. A browser's built-in translation (Edge's works well) makes it readable.
+
 ![Top views of both stands](mini_usb_rp2350_stand_top_views.png)
 
 ## Files
