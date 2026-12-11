@@ -8,6 +8,7 @@ This is a small KiCad library, `MCU_Module_Boards`, for designing carrier boards
 |---|---|---|
 | `WeAct_RP2350B_CoreBoard` | `WeAct_RP2350B_CoreBoard_THT` | WeAct Studio RP2350B Core Board: 64 pins in headers H1 (2×15), H2 (2×15) and H4 (1×4, SWD) |
 | `RaspberryPi_Pico2` | `RaspberryPi_Pico2_THT` | Raspberry Pi Pico 2 (RP2350A): 40 pins plus the 3-pin SWD debug header |
+| `RaspberryPi_PicoW` | `RaspberryPi_PicoW_THT` | Raspberry Pi Pico W (RP2040 + CYW43439 wireless): 40 pins plus the 3-pin SWD debug header, with the antenna keep-out as a copper rule area |
 | `Nologo_Mini_USB_RP2350` | `Nologo_Mini_USB_RP2350_THT` | Mini USB RP2350 (RP2350A with a PCB USB-A plug; also sold as "RP2350-USB"): 18 pins in headers J4 and J3 (1×9 each) |
 
 Each symbol's Footprint field already points to its footprint.
@@ -37,9 +38,9 @@ The files are in KiCad 7 format. They were checked by loading and plotting them 
   - The footprints are a top view of the carrier board. The module sits on top of the carrier, component side up, and its header pins point down into these holes or into sockets soldered into them.
   - This is the usual mounting, the same as the `body_bottom` soldering stand.
   - If you mount a module component side down, you need a mirrored footprint instead.
-- **Pads:** 1.0 mm drill and 1.7 mm pads. These are KiCad's standard sizes for 0.1" header pins and sockets on the carrier. They are not the module's own hole sizes, which are 1.1 mm on the WeAct and 1.0 mm on the Pico 2 (the Mini USB RP2350's drawing doesn't give one).
+- **Pads:** 1.0 mm drill and 1.7 mm pads. These are KiCad's standard sizes for 0.1" header pins and sockets on the carrier. They are not the module's own hole sizes, which are 1.1 mm on the WeAct and 1.0 mm on the Pico 2 and Pico W (the Mini USB RP2350's drawing doesn't give one).
 - **Fabrication layer:** shows the board outline, the USB connector, and the module's mounting holes, as reference only. Nothing on it is drilled.
-- **Courtyard:** follows the board outline plus 0.25 mm. On the Pico 2 it also includes the micro-USB overhang, and on the Mini USB RP2350 the 12.7 mm USB-A plug tongue and the slight overhang of its Maker Port connector.
+- **Courtyard:** follows the board outline plus 0.25 mm. On the Pico 2 and Pico W it also includes the micro-USB overhang, and on the Mini USB RP2350 the 12.7 mm USB-A plug tongue and the slight overhang of its Maker Port connector.
 - **Origin:** each footprint's origin is pad 1.
 - **No 3D models are attached.** WeAct's STEP file (`HDK/3D_RP350B.step` in WeAct's repository) and Raspberry Pi's Pico 2 STEP file can be added in the footprint editor if you want 3D views.
 
@@ -143,6 +144,58 @@ The files are in KiCad 7 format. They were checked by loading and plotting them 
 - GPIO24 senses VBUS.
 - GPIO23 controls the power supply's power-save mode.
 - GPIO29/ADC3 measures VSYS/3.
+
+## Raspberry Pi Pico W
+
+**Sources:** the *Raspberry Pi Pico W Datasheet* (RP-008312-DS-3, release 8, 19 November 2026).
+
+- **Hole positions:** Figure 3.
+- **Pin numbering:** Figure 4.
+- **Signal names:** section 2.1.
+- **Antenna keep-out:** Figure 7.
+
+**Same as the Pico 2:** the outline, the 40-pin layout and pin names, the mounting holes and the micro-USB connector. The Pico W's text calls pin 36 "3V3". The symbol keeps the Pico 2's `3V3_OUT` name for it, which matches the "3V3(OUT)" label on Raspberry Pi's pinout diagrams.
+
+**What differs from the Pico 2:**
+
+- **Debug header position:** pads 41–43 (SWCLK, GND, SWDIO, left to right) are in the middle of the board, not at the edge. The pin centers are 19.8 mm from the antenna end, with the center pin 7.3759 mm in from the right-hand edge.
+- **Antenna keep-out:** the datasheet asks for nothing near the antenna, in a 14 × 9 mm area centered at the far end of the board. The footprint includes this area as a rule area on all copper layers. It disallows tracks, vias, pads, copper pours and other footprints, so KiCad's design-rule check flags anything put there.
+  - **Plan the board edge too:** Raspberry Pi also recommends putting the Pico W at the edge of the carrier, and not enclosing it in metal.
+  - **Check after upgrading:** KiCad 7's own tools load and re-save the area correctly. If you open the library in a newer KiCad, check that the area survives the format upgrade.
+
+| Pad | Signal | Pad | Signal |
+|---|---|---|---|
+| 1 | GP0 | 23 | GND |
+| 2 | GP1 | 24 | GP18 |
+| 3 | GND | 25 | GP19 |
+| 4 | GP2 | 26 | GP20 |
+| 5 | GP3 | 27 | GP21 |
+| 6 | GP4 | 28 | GND |
+| 7 | GP5 | 29 | GP22 |
+| 8 | GND | 30 | RUN |
+| 9 | GP6 | 31 | GP26_ADC0 |
+| 10 | GP7 | 32 | GP27_ADC1 |
+| 11 | GP8 | 33 | AGND |
+| 12 | GP9 | 34 | GP28_ADC2 |
+| 13 | GND | 35 | ADC_VREF |
+| 14 | GP10 | 36 | 3V3_OUT |
+| 15 | GP11 | 37 | 3V3_EN |
+| 16 | GP12 | 38 | GND |
+| 17 | GP13 | 39 | VSYS |
+| 18 | GND | 40 | VBUS |
+| 19 | GP14 | 41 | SWCLK |
+| 20 | GP15 | 42 | GND |
+| 21 | GP16 | 43 | SWDIO |
+| 22 | GP17 | | |
+
+**Internal functions (per the datasheet):** these differ from the Pico 2, because the wireless chip takes over several pins.
+
+- GPIO23 is the wireless power-on signal.
+- GPIO24 is the wireless SPI data/IRQ line.
+- GPIO25 is the wireless SPI chip select.
+- GPIO29 is the wireless SPI clock, and also reads VSYS/3 on ADC3.
+- **The LED is not on GPIO25.** It's driven by the wireless chip's WL_GPIO0.
+- WL_GPIO1 controls the power supply's power-save mode, and WL_GPIO2 senses VBUS.
 
 ## Mini USB RP2350
 

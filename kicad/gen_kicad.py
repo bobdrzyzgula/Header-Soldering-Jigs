@@ -23,7 +23,7 @@ def fmt(v): return f"{v:.4f}".rstrip("0").rstrip(".") if v != 0 else "0"
 
 # ------------------------------------------------------------------ footprints
 def footprint(name, descr, tags, pads, outline, courtyard, extra_fab, ref_xy, val_xy,
-              pin1_mark, silk_extra=()):
+              pin1_mark, silk_extra=(), extra_raw=()):
     L = [f'(footprint "{name}" (version 20221018) (generator pcbnew)',
          '  (layer "F.Cu")',
          f'  (descr "{descr}")',
@@ -58,6 +58,7 @@ def footprint(name, descr, tags, pads, outline, courtyard, extra_fab, ref_xy, va
                      f' (effects (font (size 0.8 0.8) (thickness 0.12))) (tstamp {u()}))')
     for a, b in pin1_mark: line("F.SilkS", a, b, 0.12)
     for a, b in silk_extra: line("F.SilkS", a, b, 0.12)
+    for raw in extra_raw: L.append(raw.replace("@UUID@", u()))
     for num, x, y in pads:
         shape = "rect" if num == "1" else "oval"
         L.append(f'  (pad "{num}" thru_hole {shape} (at {fmt(x)} {fmt(y)}) (size {PAD} {PAD})'
@@ -144,6 +145,45 @@ footprint("RaspberryPi_Pico2_THT",
           pads, (*b0, *b1), (b0[0] - 0.25, b0[1] - 1.3 - 0.25, b1[0] + 0.25, b1[1] + 0.25), fab,
           ref_xy=po(10.5, 52.5), val_xy=po(10.5, 25.5),
           pin1_mark=[((p1[0] - 1.3, b0[1] - 0.6), (p1[0] + 1.3, b0[1] - 0.6))])
+
+# ------------------------------------------------------- Raspberry Pi Pico W
+# Raspberry Pi Pico W datasheet (RP-008312-DS-3, release 8, 19 Nov 2026): Figure 3
+# (dimensions), Figure 4 (pin numbering), Figure 7 (antenna keep-out), section 2.1.
+# Same outline, 40-pin layout, mounting holes and micro-USB as the Pico 2, and the
+# same pin names (pin 36 is "3V3" in the text, "3V3(OUT)" on Raspberry Pi pinouts).
+# The 3-pin debug header is in the middle of the board, not at the edge: pin centres
+# 19.8 mm from the antenna end, centre pin 7.3759 mm in from the right-hand edge,
+# SWCLK, GND, SWDIO left to right. Antenna keep-out: 14 x 9 mm, centred, at the
+# far end; no copper on the carrier there.
+picow = []
+for i in range(20): picow.append((i + 1, PICO[i], 1.61, PY0 + i * P))
+for i in range(20): picow.append((21 + i, PICO[20 + i], 19.39, PY0 + (19 - i) * P))
+PW_DBG_X, PW_DBG_Y = 21 - 7.3759, 51 - 19.8
+for j, nm in enumerate(["SWCLK", "GND", "SWDIO"]): picow.append((41 + j, nm, PW_DBG_X + (j - 1) * P, PW_DBG_Y))
+pads = [(str(n), *po(x, y)) for n, _, x, y in picow]
+KO = (10.5 - 7, 51 - 9, 10.5 + 7, 51)          # antenna keep-out, board coords
+k0, k1 = po(KO[0], KO[1]), po(KO[2], KO[3])
+fab = [("rect", *po(6.5, -1.3), *po(14.5, 4.3)), ("text", "USB", *po(10.5, 1.5)),
+       ("rect", *k0, *k1), ("text", "ANTENNA KEEP-OUT", *po(10.5, 51 - 4.5)),
+       ("rect", *po(PW_DBG_X - 3.81, PW_DBG_Y - 1.27), *po(PW_DBG_X + 3.81, PW_DBG_Y + 1.27))]
+for mx in (4.8, 16.2):
+    for my in (2.0, 49.0): fab.append(("circle", po(mx, my), 1.05))
+zone = ('  (zone (net 0) (net_name "") (layers "*.Cu") (tstamp @UUID@) (name "Pico W antenna keep-out")'
+        ' (hatch edge 0.5) (connect_pads (clearance 0)) (min_thickness 0.25)'
+        ' (keepout (tracks not_allowed) (vias not_allowed) (pads not_allowed)'
+        ' (copperpour not_allowed) (footprints not_allowed))'
+        ' (fill (thermal_gap 0.5) (thermal_bridge_width 0.5))'
+        f' (polygon (pts (xy {fmt(k0[0])} {fmt(k0[1])}) (xy {fmt(k1[0])} {fmt(k0[1])})'
+        f' (xy {fmt(k1[0])} {fmt(k1[1])}) (xy {fmt(k0[0])} {fmt(k1[1])}))))')
+footprint("RaspberryPi_PicoW_THT",
+          "Raspberry Pi Pico W (RP2040 + CYW43439), 40 THT pins + 3-pin SWD debug (mid-board), "
+          "carrier-board footprint, module component side up, with the 14 x 9 mm antenna keep-out as a "
+          "no-copper rule area. Geometry from the Raspberry Pi Pico W datasheet RP-008312-DS-3, Figures 3, 4 and 7",
+          "RP2040 CYW43439 Raspberry Pi Pico W module wireless",
+          pads, (*b0, *b1), (b0[0] - 0.25, b0[1] - 1.3 - 0.25, b1[0] + 0.25, b1[1] + 0.25), fab,
+          ref_xy=po(10.5, 52.5), val_xy=po(10.5, 20.5),
+          pin1_mark=[((p1[0] - 1.3, b0[1] - 0.6), (p1[0] + 1.3, b0[1] - 0.6))],
+          extra_raw=[zone])
 
 # ------------------------------------------------- Mini USB RP2350 (Nologo)
 # "Mini USB RP2350" / "RP2350-USB": RP2350A board with a PCB USB-A plug, designed by
@@ -255,18 +295,27 @@ sym_mini = symbol("Nologo_Mini_USB_RP2350", "Nologo_Mini_USB_RP2350_THT",
                   right=[str(i) for i in range(10, 19)],
                   top=[], bottom=[], width=20.32)
 
+picow_pins = [(str(n), nm) for n, nm, _, _ in picow]
+sym_picow = symbol("RaspberryPi_PicoW", "RaspberryPi_PicoW_THT",
+                   "Raspberry Pi Pico W (RP2040 + CYW43439 wireless) module, 40 pins + SWD debug",
+                   "RP2040 CYW43439 PicoW Raspberry Pi module wireless",
+                   picow_pins,
+                   left=[str(i) for i in range(1, 21)],
+                   right=[str(i) for i in range(40, 20, -1)],
+                   top=[], bottom=["41", "42", "43"], width=22.86)
+
 with open(os.path.join(OUT, "MCU_Module_Boards.kicad_sym"), "w") as f:
     f.write('(kicad_symbol_lib (version 20220914) (generator kicad_symbol_editor)\n'
-            + sym_weact + "\n" + sym_pico + "\n" + sym_mini + "\n)\n")
+            + sym_weact + "\n" + sym_pico + "\n" + sym_mini + "\n" + sym_picow + "\n)\n")
 
 # pin tables for the READMEs
 with open(os.path.join(OUT, "pin_tables.md"), "w") as f:
     for title, rows in (("WeAct RP2350B Core Board", weact), ("Raspberry Pi Pico 2", pico),
-                        ("Mini USB RP2350", mini)):
+                        ("Mini USB RP2350", mini), ("Raspberry Pi Pico W", picow)):
         f.write(f"### {title}\n\n| Pad | Signal | Pad | Signal |\n|---|---|---|---|\n")
         half = (len(rows) + 1) // 2
         for i in range(half):
             a = rows[i]; b = rows[i + half] if i + half < len(rows) else None
             f.write(f"| {a[0]} | {a[1]} | " + (f"{b[0]} | {b[1]} |" if b else " | |") + "\n")
         f.write("\n")
-print("ok", len(weact), len(pico), len(mini))
+print("ok", len(weact), len(pico), len(mini), len(picow))
